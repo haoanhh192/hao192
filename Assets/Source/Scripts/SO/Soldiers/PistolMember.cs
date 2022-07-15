@@ -13,11 +13,12 @@ public class PistolMember : SquadMember
             return;
         }
 
-        var bullet = Instantiate(bulletPrefab, transform.position + Vector3.up, Quaternion.LookRotation(transform.forward));
+        var bullet = Instantiate(bulletPrefab, transform.position + Vector3.up / 2, Quaternion.LookRotation(transform.forward));
 
         var projectile = bullet.GetComponent<ProjectileComponent>();
 
-        projectile.rb.AddForce(bullet.transform.forward * 10f, ForceMode.VelocityChange);
+        var direction = (currentTarget.transform.position - transform.position).normalized;
+        projectile.rb.AddForce(direction * 10f, ForceMode.VelocityChange);
 
         projectile.enterComponent.OnEnter += HitEnemy;
 
