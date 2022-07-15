@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class GrenadeLauncherMember : SquadMember
 {
+    [SerializeField] private float projectileForce = 30f;
     [SerializeField] private GameObject grenadePrefab;
     [SerializeField] private GameObject explosionVFX;
     [SerializeField, TagField] private string enemyTag;
@@ -21,18 +22,18 @@ public class GrenadeLauncherMember : SquadMember
         var projectile = bullet.GetComponent<ProjectileComponent>();
 
         var direction = (currentTarget.transform.position - transform.position).normalized;
-        projectile.rb.AddForce(direction * 30f, ForceMode.VelocityChange);
+        projectile.rb.AddForce(direction * projectileForce, ForceMode.VelocityChange);
 
         projectile.enterComponent.OnEnter += HitEnemy;
 
-        reloadTime = Time.time + memberClass.baseReloadDuration;
+        reloadTime = Time.time + memberClass.ReloadDuration;
     }
 
     private void HitEnemy(Transform other, Transform @object)
     {
         if (other.CompareTag(enemyTag))
         {
-            other.GetComponent<EnemyComponent>().GetHit(1);
+            other.GetComponent<EnemyComponent>().GetHit(memberClass.Damage);
             Destroy(Instantiate(explosionVFX, other.transform.position, Quaternion.identity), 3f);
         }
 
